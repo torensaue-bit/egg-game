@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lihavõtte Munade Mäng</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #ecfdf5, #e0f2fe, #fef3c7);
+      color: #1e293b;
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .hero, .panel {
+      background: rgba(255,255,255,0.94);
+      border-radius: 24px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+      padding: 20px;
+    }
+    .grid { display: grid; gap: 16px; }
+    .top-grid { grid-template-columns: 1.3fr 0.7fr; }
+    .bottom-grid { grid-template-columns: 1.2fr 0.8fr; margin-top: 16px; }
+    h1, h2, h3, p { margin-top: 0; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 18px 0;
+    }
+    .stat {
+      background: #f8fafc;
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .stat .label { color: #64748b; font-size: 14px; }
+    .stat .value { font-size: 30px; font-weight: 800; margin-top: 8px; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; }
+    button, input, select {
+      border: none;
+      border-radius: 16px;
+      padding: 13px 16px;
+      font-size: 16px;
+    }
+    button {
+      background: #0f172a;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+    button.secondary { background: #e2e8f0; color: #0f172a; }
+    button.outline { background: white; color: #0f172a; border: 2px solid #cbd5e1; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    input {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      background: white;
+    }
+    .progress-box {
+      background: linear-gradient(90deg, #d1fae5, #dbeafe);
+      border-radius: 24px;
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .progress-track {
+      width: 100%;
+      height: 16px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.7);
+      overflow: hidden;
+      margin: 12px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #38bdf8);
+      transition: width 0.2s ease;
+    }
+    .message, .hint, .darkbox {
+      border-radius: 18px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .message { background: white; }
+    .hint { background: #fdf4ff; color: #86198f; }
+    .darkbox { background: #0f172a; color: #f8fafc; }
+    .store-item, .egg-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 22px;
+      padding: 14px;
+      background: white;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.04);
+    }
+    .bag-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .egg-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    .egg {
+      width: 64px;
+      height: 82px;
+      border-radius: 999px;
+      border: 4px solid #e2e8f0;
+      position: relative;
+      overflow: hidden;
+      flex: 0 0 auto;
+      box-shadow: inset 0 0 16px rgba(0,0,0,0.08);
+      animation: floaty 2.2s infinite ease-in-out;
+    }
+    .egg.large {
+      width: 150px;
+      height: 190px;
+    }
+    .shine {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      top: 10px;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.35);
+      filter: blur(6px);
+    }
+    .egg-pop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 30;
+    }
+    .egg-pop.show { display: flex; }
+    .modal {
+      width: min(100%, 460px);
+      background: white;
+      border-radius: 30px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      animation: popIn 0.35s ease;
+    }
+    .coins {
+      font-size: 24px;
+      font-weight: 800;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 10px 14px;
+      border-radius: 18px;
+    }
+    .detail-box {
+      text-align: center;
+      background: white;
+      border-radius: 24px;
+      padding: 18px;
+      border: 2px solid #e2e8f0;
+    }
+    .palette, .brushes {
+      display: grid;
+      gap: 10px;
+    }
+    .palette { grid-template-columns: repeat(6, 1fr); }
+    .color-btn {
+      width: 100%;
+      height: 40px;
+      border-radius: 14px;
+      border: 3px solid #e2e8f0;
+      cursor: pointer;
+    }
+    .color-btn.selected { border-color: #d946ef; transform: scale(1.06); }
+    .brushes { grid-template-columns: repeat(3, 1fr); }
+    .muted { color: #64748b; }
+    .value-gold { color: #b45309; font-weight: 700; }
+    .small { font-size: 14px; }
+    .pulse { animation: pulse 0.3s ease; }
+
+    @keyframes floaty {
+      0%,100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+    @keyframes popIn {
+      from { transform: scale(0.82) translateY(20px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    @media (max-width: 950px) {
+      .top-grid, .bottom-grid, .bag-grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .brushes { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 540px) {
+      .stats, .palette { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="grid top-grid">
+      <section class="hero">
+        <div style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;">
+          <div>
+            <h1>🐣 Lihavõtte Munade Mäng</h1>
+            <p class="muted">Kõnni telefoniga päriselt ringi. Iga 100 sammuga saad üllatusmuna. Valget muna saad värvida ja kõik munad jäävad su seljakotti alles.</p>
+          </div>
+          <div class="coins" id="coinsBox">0 münti</div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="label">Mängija</div><input id="playerName" value="Mängija" /></div>
+          <div class="stat" id="stepsCard"><div class="label">Sammud</div><div class="value" id="steps">0</div></div>
+          <div class="stat"><div class="label">Munad</div><div class="value" id="eggCount">0</div></div>
+          <div class="stat"><div class="label">Liikumine</div><div class="value" id="movement">0</div></div>
+        </div>
+
+        <div class="progress-box">
+          <h3>Järgmine muna: <span id="nextEggText">0/100</span></h3>
+          <p class="muted">Sammud tulevad liikumisest. Võlujoogid võivad ka samme juurde anda.</p>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="row">
+            <button id="enableMotionBtn">📱 Luba telefoni liikumine</button>
+            <button class="outline" id="resetBtn">↺ Alusta uuesti</button>
+          </div>
+          <div class="message" id="message">Vajuta liikumise luba ja hakka kõndima.</div>
+          <div class="darkbox" id="statusBox">Sammulugemine pole veel aktiivne.</div>
+          <div class="hint" id="luckBox" style="display:none;">✨ Õnnevõlu on aktiivne — järgmine muna on väärtuslikum!</div>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <h2>🧪 Võlujookide pood</h2>
+        <div class="store-item">
+          <h3>Sammuvõlu</h3>
+          <p class="muted">+50 sammu kohe</p>
+          <div class="row" style="justify-content:space-between;align-items:center;">
+            <strong>15 münti</strong><button class="secondary" onclick="buyPotion('boost1')">Osta</button>
+          </div>
+        </div>
+        <div class="store-item" style="margin-top:12px;">
+          <h3>Jänesehüpe</h3>
+          <p class="muted">+150 sammu kohe</p>
+          <div class="row" style="justify-content:space-between;align-items:center;">
+            <strong>40 münti</strong><button class="secondary" onclick="buyPotion('boost2')">Osta</button>
+          </div>
+        </div>
+        <div class="store-item" style="margin-top:12px;">
+          <h3>Õnnevõlu</h3>
+          <p class="muted">Järgmine muna on väärtuslikum</p>
+          <div class="row" style="justify-content:space-between;align-items:center;">
+            <strong>60 münti</strong><button class="secondary" onclick="buyPotion('luck')">Osta</button>
+          </div>
+        </div>
+        <div class="store-item" style="margin-top:12px; background:#f8fafc;">
+          <div class="small muted">Seljakoti koguväärtus</div>
+          <div style="font-size:30px;font-weight:800;margin:8px 0;" id="bagValue">0 münti</div>
+          <button style="width:100%;" onclick="sellAll()">Müü kõik munad</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="grid bottom-grid">
+      <section class="panel">
+        <h2>🎒 Seljakott</h2>
+        <div id="bag" class="bag-grid"></div>
+      </section>
+
+      <section class="panel">
+        <h2>🎨 Muna värvimine ja vaatamine</h2>
+        <div id="details"></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="egg-pop" id="eggPopup">
+    <div class="modal">
+      <div id="popupEggHolder" style="display:flex;justify-content:center;"></div>
+      <div style="margin-top:14px;font-size:13px;background:#f1f5f9;padding:7px 12px;border-radius:999px;display:inline-block;">✨ Üllatusmuna leitud!</div>
+      <h2 id="popupName" style="margin:12px 0 6px;"></h2>
+      <div class="muted" id="popupRarity"></div>
+      <div class="value-gold" id="popupValue" style="margin-top:8px;font-size:20px;"></div>
+      <button style="margin-top:16px;width:100%;" id="openInBagBtn">Ava seljakotis</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'lihavotte_munade_plain_v1';
+    const COLORS = ['#ffffff','#f87171','#fb923c','#facc15','#4ade80','#2dd4bf','#38bdf8','#818cf8','#c084fc','#f472b6','#94a3b8','#111827'];
+    const BRUSHES = ['Täisvärv','Täpid','Triibud','Lained','Tähed','Siksak','Ruudud','Südamed','Ringid','Lehed','Sädelus','Spiraal'];
+    const POTIONS = {
+      boost1: { price: 15, effect: 50, name: 'Sammuvõlu' },
+      boost2: { price: 40, effect: 150, name: 'Jänesehüpe' },
+      luck: { price: 60, luck: true, name: 'Õnnevõlu' }
+    };
+    const EGG_TYPES = [
+      { type: 'tavaline', name: 'Tavaline muna', value: 3, rarity: 'Tavaline', chance: 35, color: '#fde68a' },
+      { type: 'sinine', name: 'Sinine muna', value: 5, rarity: 'Haruldane', chance: 20, color: '#93c5fd' },
+      { type: 'roosa', name: 'Roosa muna', value: 7, rarity: 'Haruldane', chance: 15, color: '#f9a8d4' },
+      { type: 'kuldne', name: 'Kuldne muna', value: 15, rarity: 'Eepiline', chance: 8, color: '#facc15' },
+      { type: 'vikerkaar', name: 'Vikerkaare muna', value: 25, rarity: 'Legendaarne', chance: 2, color: 'linear-gradient(90deg,#f87171,#facc15,#4ade80,#38bdf8,#c084fc)' },
+      { type: 'valge', name: 'Valge muna', value: 10, rarity: 'Eriline', chance: 20, color: '#ffffff', paintable: true }
+    ];
+
+    let state = {
+      playerName: 'Mängija',
+      steps: 0,
+      coins: 0,
+      bag: [],
+      luckyNext: false,
+      selectedEggId: null,
+      selectedColor: COLORS[0],
+      motionEnabled: false,
+      liveMovement: 0,
+      newEgg: null
+    };
+
+    let lastStepAt = 0;
+    let peak = false;
+    let smooth = 0;
+
+    function uid() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function loadState() { const raw = localStorage.getItem(STORAGE_KEY); if (raw) state = { ...state, ...JSON.parse(raw) }; }
+
+    function rollEgg(lucky) {
+      const table = EGG_TYPES.map(x => ({ ...x }));
+      if (lucky) {
+        table.find(x => x.type === 'kuldne').chance += 8;
+        table.find(x => x.type === 'vikerkaar').chance += 4;
+        table.find(x => x.type === 'tavaline').chance -= 12;
+      }
+      const total = table.reduce((a,b) => a + b.chance, 0);
+      let roll = Math.random() * total;
+      for (const item of table) {
+        roll -= item.chance;
+        if (roll <= 0) return { id: uid(), ...item, sellValue: item.value, design: item.paintable ? { base: '#ffffff', layers: [] } : null };
+      }
+      return { id: uid(), ...table[0], sellValue: table[0].value, design: null };
+    }
+
+    function message(text) { document.getElementById('message').textContent = text; }
+
+    function makeEggHTML(egg, large=false) {
+      const style = egg.type === 'valge'
+        ? `background:${egg.design?.base || '#fff'};`
+        : `background:${egg.color};`;
+      let layers = '';
+      if (egg.type === 'valge' && egg.design?.layers) {
+        layers = egg.design.layers.map(layer => `<div style="position:absolute;inset:0;${brushStyle(layer)}"></div>`).join('');
+      }
+      return `<div class="egg ${large ? 'large' : ''}" style="${style}">${layers}<div class="shine"></div></div>`;
+    }
+
+    function brushStyle(layer) {
+      const c = layer.color;
+      switch (layer.brush) {
+        case 'Täisvärv': return `background:${c};opacity:0.35;`;
+        case 'Täpid': return `background-image:radial-gradient(${c} 18%, transparent 20%);background-size:18px 18px;opacity:0.8;`;
+        case 'Triibud': return `background-image:repeating-linear-gradient(45deg, ${c}, ${c} 8px, transparent 8px, transparent 16px);opacity:0.8;`;
+        case 'Lained': return `background-image:repeating-radial-gradient(circle at 0 100%, ${c} 0 6px, transparent 6px 14px);opacity:0.8;`;
+        case 'Tähed': return `background-image:radial-gradient(${c} 10%, transparent 12%), radial-gradient(${c} 10%, transparent 12%);background-position:0 0, 12px 12px;background-size:24px 24px;opacity:0.8;`;
+        case 'Siksak': return `background-image:repeating-linear-gradient(135deg, ${c} 0 8px, transparent 8px 16px),repeating-linear-gradient(45deg, ${c} 0 8px, transparent 8px 16px);opacity:0.5;`;
+        case 'Ruudud': return `background-image:linear-gradient(${c} 2px, transparent 2px),linear-gradient(90deg, ${c} 2px, transparent 2px);background-size:18px 18px;opacity:0.8;`;
+        case 'Südamed': return `background-image:radial-gradient(circle at 30% 35%, ${c} 0 12%, transparent 13%),radial-gradient(circle at 70% 35%, ${c} 0 12%, transparent 13%),linear-gradient(${c}, ${c});background-size:28px 28px;background-position:0 0,0 0,0 10px;background-repeat:repeat;opacity:0.8;`;
+        case 'Ringid': return `background-image:radial-gradient(circle, transparent 45%, ${c} 48% 54%, transparent 56%);background-size:26px 26px;opacity:0.8;`;
+        case 'Lehed': return `background-image:radial-gradient(ellipse at 40% 50%, ${c} 0 22%, transparent 24%),radial-gradient(ellipse at 60% 50%, ${c} 0 22%, transparent 24%);background-size:24px 24px;opacity:0.8;`;
+        case 'Sädelus': return `background-image:radial-gradient(${c} 0 8%, transparent 10%), radial-gradient(white 0 4%, transparent 6%);background-size:20px 20px, 14px 14px;opacity:0.8;`;
+        case 'Spiraal': return `background-image:repeating-radial-gradient(circle, ${c} 0 4px, transparent 4px 10px);opacity:0.8;`;
+      }
+      return `background:${c};opacity:0.25;`;
+    }
+
+    function registerStep(amount=1) {
+      document.getElementById('stepsCard').classList.add('pulse');
+      setTimeout(() => document.getElementById('stepsCard').classList.remove('pulse'), 250);
+      const beforeEggs = Math.floor(state.steps / 100);
+      state.steps += amount;
+      const afterEggs = Math.floor(state.steps / 100);
+      const eggsToGive = afterEggs - beforeEggs;
+      if (eggsToGive > 0) {
+        for (let i = 0; i < eggsToGive; i++) {
+          const egg = rollEgg(state.luckyNext && i === 0);
+          state.bag.unshift(egg);
+          state.newEgg = egg;
+          state.selectedEggId = egg.id;
+          showPopup(egg);
+          message(`Sa said muna: ${egg.name}!`);
+        }
+        state.luckyNext = false;
+      } else {
+        message(`${state.playerName} liigub... sammud loetakse päriselt.`);
+      }
+      saveState();
+      render();
+    }
+
+    async function enableMotion() {
+      try {
+        if (typeof DeviceMotionEvent === 'undefined') {
+          message('Sinu telefon või brauser ei toeta liikumise lugemist.');
+          document.getElementById('statusBox').textContent = 'See seade ei toeta liikumise lugemist.';
+          return;
+        }
+        if (typeof DeviceMotionEvent.requestPermission === 'function') {
+          const res = await DeviceMotionEvent.requestPermission();
+          if (res !== 'granted') {
+            message('Liikumise luba jäi andmata.');
+            return;
+          }
+        }
+        state.motionEnabled = true;
+        message('Liikumise luba olemas. Kõnni ringi ja mäng loeb samme!');
+        document.getElementById('statusBox').textContent = 'Aktiivne — kõnni telefon käes või taskus.';
+        saveState();
+      } catch (e) {
+        message('Liikumise käivitamine ei õnnestunud.');
+      }
+    }
+
+    function buyPotion(id) {
+      const potion = POTIONS[id];
+      if (state.coins < potion.price) {
+        message('Sul pole piisavalt münte.');
+        return;
+      }
+      state.coins -= potion.price;
+      if (potion.luck) {
+        state.luckyNext = true;
+        message('Õnnevõlu ostetud! Järgmine muna on väärtuslikum.');
+        saveState();
+        render();
+        return;
+      }
+      for (let i = 0; i < potion.effect; i++) {
+        setTimeout(() => registerStep(1), i * 16);
+      }
+      saveState();
+      render();
+    }
+
+    function sellEgg(id) {
+      const egg = state.bag.find(e => e.id === id);
+      if (!egg) return;
+      state.coins += egg.sellValue;
+      state.bag = state.bag.filter(e => e.id !== id);
+      if (state.selectedEggId === id) state.selectedEggId = null;
+      message(`Müüsin: ${egg.name} (${egg.sellValue} münti).`);
+      saveState();
+      render();
+    }
+
+    function sellAll() {
+      if (!state.bag.length) return;
+      const total = state.bag.reduce((sum, egg) => sum + egg.sellValue, 0);
+      state.coins += total;
+      state.bag = [];
+      state.selectedEggId = null;
+      message(`Müüsid kõik munad ja said ${total} münti!`);
+      saveState();
+      render();
+    }
+
+    function selectEgg(id) { state.selectedEggId = id; saveState(); render(); }
+
+    function applyDesign(brush) {
+      const egg = state.bag.find(e => e.id === state.selectedEggId);
+      if (!egg || egg.type !== 'valge') return;
+      egg.sellValue = Math.max(egg.sellValue, 12);
+      egg.design = egg.design || { base: '#ffffff', layers: [] };
+      if (brush === 'Täisvärv') egg.design.base = state.selectedColor;
+      else {
+        egg.design.layers.push({ color: state.selectedColor, brush });
+        egg.design.layers = egg.design.layers.slice(-8);
+      }
+      message(`Kaunistasid muna: ${brush}.`);
+      saveState();
+      render();
+    }
+
+    function resetGame() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = { playerName: 'Mängija', steps: 0, coins: 0, bag: [], luckyNext: false, selectedEggId: null, selectedColor: COLORS[0], motionEnabled: false, liveMovement: 0, newEgg: null };
+      render();
+      message('Mäng tehti tühjaks.');
+      document.getElementById('statusBox').textContent = 'Sammulugemine pole veel aktiivne.';
+    }
+
+    function showPopup(egg) {
+      document.getElementById('popupEggHolder').innerHTML = makeEggHTML(egg, true);
+      document.getElementById('popupName').textContent = egg.name;
+      document.getElementById('popupRarity').textContent = 'Haruldus: ' + egg.rarity;
+      document.getElementById('popupValue').textContent = 'Väärtus: ' + egg.sellValue + ' münti';
+      document.getElementById('eggPopup').classList.add('show');
+    }
+
+    function closePopup() {
+      document.getElementById('eggPopup').classList.remove('show');
+      render();
+    }
+
+    function renderBag() {
+      const bag = document.getElementById('bag');
+      if (!state.bag.length) {
+        bag.innerHTML = '<div class="store-item" style="grid-column:1/-1;text-align:center;color:#64748b;">Sul ei ole veel mune. Kõnni päriselt ja kogu oma esimene muna!</div>';
+        return;
+      }
+      bag.innerHTML = state.bag.map(egg => `
+        <div class="egg-card" style="${state.selectedEggId === egg.id ? 'border-color:#d946ef;background:#fdf4ff;' : ''}">
+          <div class="egg-row">
+            ${makeEggHTML(egg)}
+            <div>
+              <div><strong>${egg.name}</strong></div>
+              <div class="muted small">${egg.rarity}</div>
+              <div class="value-gold small" style="margin-top:6px;">Väärtus: ${egg.sellValue} münti</div>
+              <div class="muted small">Tüüp: ${egg.type}</div>
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px;">
+            <button class="secondary" style="flex:1;" onclick="selectEgg('${egg.id}')">${egg.type === 'valge' ? 'Värvi' : 'Vaata'}</button>
+            <button class="outline" style="flex:1;" onclick="sellEgg('${egg.id}')">Müü</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderDetails() {
+      const box = document.getElementById('details');
+      const egg = state.bag.find(e => e.id === state.selectedEggId);
+      if (!egg) {
+        box.innerHTML = '<div class="detail-box muted">Vali seljakotist muna, et näha täpsemalt, mis muna see on.</div>';
+        return;
+      }
+      let html = `
+        <div class="detail-box">
+          <div style="display:flex;justify-content:center;">${makeEggHTML(egg, true)}</div>
+          <h3 style="margin-top:14px;">${egg.name}</h3>
+          <div class="muted">Haruldus: ${egg.rarity}</div>
+          <div class="value-gold" style="margin-top:6px;">Väärtus: ${egg.sellValue} münti</div>
+        </div>
+      `;
+      if (egg.type === 'valge') {
+        html += `
+          <div style="margin-top:16px;">
+            <h3>Vali värv</h3>
+            <div class="palette">
+              ${COLORS.map(color => `<button class="color-btn ${state.selectedColor === color ? 'selected' : ''}" style="background:${color}" onclick="setColor('${color}')"></button>`).join('')}
+            </div>
+          </div>
+          <div style="margin-top:16px;">
+            <h3>Pintslid</h3>
+            <div class="brushes">
+              ${BRUSHES.map(brush => `<button class="secondary" onclick="applyDesign('${brush.replace(/'/g, "\\'")}')">${brush}</button>`).join('')}
+            </div>
+          </div>
+          <div class="hint">Valget muna saad ise kaunistada. Disain jääb alles ka siis, kui lahkud mängust.</div>
+        `;
+      } else {
+        html += '<div class="store-item" style="margin-top:16px;color:#475569;">See on kogutud üllatusmuna. Siin näed täpselt, millise muna sa said.</div>';
+      }
+      box.innerHTML = html;
+    }
+
+    function setColor(color) { state.selectedColor = color; saveState(); render(); }
+
+    function render() {
+      document.getElementById('playerName').value = state.playerName;
+      document.getElementById('steps').textContent = state.steps;
+      document.getElementById('eggCount').textContent = state.bag.length;
+      document.getElementById('movement').textContent = Number(state.liveMovement || 0).toFixed(2);
+      document.getElementById('nextEggText').textContent = (state.steps % 100) + '/100';
+      document.getElementById('progressFill').style.width = ((state.steps % 100)) + '%';
+      document.getElementById('coinsBox').textContent = state.coins + ' münti';
+      document.getElementById('bagValue').textContent = state.bag.reduce((sum, egg) => sum + egg.sellValue, 0) + ' münti';
+      document.getElementById('luckBox').style.display = state.luckyNext ? 'block' : 'none';
+      renderBag();
+      renderDetails();
+    }
+
+    window.buyPotion = buyPotion;
+    window.sellEgg = sellEgg;
+    window.sellAll = sellAll;
+    window.selectEgg = selectEgg;
+    window.applyDesign = applyDesign;
+    window.setColor = setColor;
+
+    document.getElementById('enableMotionBtn').addEventListener('click', enableMotion);
+    document.getElementById('resetBtn').addEventListener('click', resetGame);
+    document.getElementById('openInBagBtn').addEventListener('click', closePopup);
+    document.getElementById('eggPopup').addEventListener('click', (e) => { if (e.target.id === 'eggPopup') closePopup(); });
+    document.getElementById('playerName').addEventListener('input', (e) => {
+      state.playerName = e.target.value || 'Mängija';
+      saveState();
+    });
+
+    window.addEventListener('devicemotion', (event) => {
+      if (!state.motionEnabled) return;
+      const acc = event.accelerationIncludingGravity || event.acceleration;
+      if (!acc) return;
+      const x = acc.x || 0, y = acc.y || 0, z = acc.z || 0;
+      const mag = Math.sqrt(x*x + y*y + z*z);
+      smooth = smooth * 0.75 + mag * 0.25;
+      const movement = Math.max(0, smooth - 9.8);
+      state.liveMovement = movement;
+      const now = Date.now();
+      const hi = 2.2, lo = 1.0, gap = 320;
+      if (!peak && movement > hi && now - lastStepAt > gap) {
+        peak = true;
+        lastStepAt = now;
+        registerStep(1);
+      } else if (peak && movement < lo) {
+        peak = false;
+      }
+      render();
+    });
+
+    loadState();
+    render();
+  </script>
+</body>
+</html>
